@@ -59,13 +59,16 @@ export function updateWolves(wolves, game, dt) {
     let ty = p.y;
     let speed = w.speed;
     if (keepOut > 0) {
-      // Circle the edge of the light, snarling.
-      const away = Math.atan2(w.y - (fireLit && dFire < 170 ? fire.y : p.y), w.x - (fireLit && dFire < 170 ? fire.x : p.x));
-      const target = (fireLit && dFire < 170 ? 170 : 130) + 12;
-      const cx = (fireLit && dFire < 170 ? fire.x : p.x) + Math.cos(away) * target;
-      const cy = (fireLit && dFire < 170 ? fire.y : p.y) + Math.sin(away) * target;
-      tx = cx;
-      ty = cy;
+      // Circle the edge of the light, snarling: hold the radius but drift
+      // tangentially, so the pack paces around the glow instead of parking
+      // at the nearest point of its edge.
+      const lx = fireLit && dFire < 170 ? fire.x : p.x;
+      const ly = fireLit && dFire < 170 ? fire.y : p.y;
+      const radius = (fireLit && dFire < 170 ? 170 : 130) + 12;
+      const away = Math.atan2(w.y - ly, w.x - lx);
+      const orbit = away + 0.45; // lead the wolf around the circle
+      tx = lx + Math.cos(orbit) * radius;
+      ty = ly + Math.sin(orbit) * radius;
       speed = w.speed * 0.55;
       w.state = 'circle';
     } else {
